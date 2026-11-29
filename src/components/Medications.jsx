@@ -27,7 +27,8 @@ export default function Medications({ patient }) {
     setSaving(true)
     setError('')
     try {
-      const times = form.times.split(/[,،]/).map((t) => t.trim()).filter(Boolean)
+                const times = String(form?.times || '').split(/[,،]/).map((t) => t.trim()).filter(Boolean)
+
       await addMedication(patient, { ...form, name: form.name.trim(), times })
       setForm(EMPTY)
       setOpen(false)
@@ -70,7 +71,8 @@ export default function Medications({ patient }) {
 
       {list.length ? (
         <div className="rounded-3xl bg-white border border-black/5 shadow-sm divide-y divide-black/5 overflow-hidden">
-          {list.map((med) => {
+          {(list || []).map((med) => {
+
             const st = doseState(med)
             return (
               <div key={med.id} className="px-4 py-3">
