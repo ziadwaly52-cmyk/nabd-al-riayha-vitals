@@ -20,7 +20,8 @@ export default function ViewSwitch({ open, onClose, current, onPick, allowed, on
       subtitle="استعرض التطبيق بنفس شكل كل دور قبل ما تشرحه للفريق"
     >
       <div className="space-y-2">
-        {roles.map((role) => {
+        {(roles || []).map((role) => {
+
           const Icon = ICONS[role.key] || HeartPulse
           const active = current === role.key
           return (
