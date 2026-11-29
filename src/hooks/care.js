@@ -353,4 +353,27 @@ export function lastActivityOf(...lists) {
   }
   return map;
 }
+export function scoreVitals(vitals = {}) {
+  let score = 0;
+  const hr = Number(vitals?.hr ?? vitals?.heartRate);
+  const spo2 = Number(vitals?.spo2 ?? vitals?.oxygen);
+  const temp = Number(vitals?.temp ?? vitals?.temperature);
+  const sys = Number(vitals?.sbp ?? vitals?.systolic);
+
+  if (Number.isFinite(hr) && (hr < 50 || hr > 120)) score += 2;
+  if (Number.isFinite(spo2) && spo2 < 92) score += 3;
+  else if (Number.isFinite(spo2) && spo2 < 95) score += 1;
+  if (Number.isFinite(temp) && (temp >= 38.5 || temp < 35.5)) score += 2;
+  if (Number.isFinite(sys) && (sys < 90 || sys > 180)) score += 2;
+
+  return score;
+}
+
+export function assess(patientOrVitals = {}) {
+  const vitals = patientOrVitals?.latestVitals || patientOrVitals?.vitals || patientOrVitals || {};
+  const score = scoreVitals(vitals);
+  if (score >= 4) return { level: "high", label: "حرج", score };
+  if (score >= 2) return { level: "medium", label: "متوسط", score };
+  return { level: "low", label: "مستقر", score };
+}
 
