@@ -191,7 +191,8 @@ const withoutReading = [];
             </div>
           ) : quickList.length ? (
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2">
-              {quickList.map(({ patient, state }) => {
+              {(quickList || []).map(({ patient, state
+
                 const last = readingsByPatient[patient.id]?.[0]
                 const risk = last ? riskOf(last) : null
                 const meta = risk ? (RISK_META[risk.level] || RISK_META.low) : null
