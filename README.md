@@ -22,4 +22,4 @@ The complete code, together with your data, is enough for a developer or another
 tool to rebuild the app on another service.
 
 Your records and stored files are not in this download. To get everything, open the
-App tab, then Developer, and choose Download everything.
+App tab, then Developer, and choose Download everything. 
