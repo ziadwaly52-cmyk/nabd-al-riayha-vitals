@@ -107,6 +107,7 @@ export default function Home() {
     () => active.slice(0, 6).map((p) => ({ patient: p, state: states[p.id] })),
     [active, states]
   )
+const withoutReading = [];
 
   return (
     <div className="space-y-5">
