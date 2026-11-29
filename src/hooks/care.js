@@ -344,4 +344,13 @@ export function lastActivityOf(...lists) {
     }
   }
   return best || ''
+}  export function groupByPatient(rows = []) {
+  const map = {};
+  for (const row of rows || []) {
+    const key = row?.patientId ?? row?.patient_id ?? row?.id ?? "unknown";
+    if (!map[key]) map[key] = [];
+    map[key].push(row);
+  }
+  return map;
 }
+
