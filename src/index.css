@@ -1,0 +1,78 @@
+@import url('https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+html, body {
+  overscroll-behavior: none;
+}
+
+:root {
+  --color-bg: 246 247 245;
+  --color-primary: 14 90 84;
+  --color-secondary: 232 98 61;
+  --sat: env(safe-area-inset-top, 0px);
+  --sab: env(safe-area-inset-bottom, 0px);
+  --sal: env(safe-area-inset-left, 0px);
+  --sar: env(safe-area-inset-right, 0px);
+}
+
+html {
+  font-family: 'IBM Plex Sans Arabic', 'Segoe UI', system-ui, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  background-color: rgb(var(--color-bg));
+  color: #10221f;
+}
+
+.font-display {
+  font-family: 'Tajawal', 'IBM Plex Sans Arabic', system-ui, sans-serif;
+}
+
+::-webkit-scrollbar { display: none; }
+html { scrollbar-width: none; }
+
+/* soft clinical texture for hero surfaces */
+.ward-grid {
+  background-image:
+    linear-gradient(rgba(255,255,255,.10) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.10) 1px, transparent 1px);
+  background-size: 22px 22px;
+}
+
+.ecg-line {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='40' viewBox='0 0 240 40'%3E%3Cpath d='M0 22 H36 l6 -12 l7 24 l6 -12 H96 l5 -8 l6 16 l5 -8 H160 l6 -14 l7 28 l6 -14 H240' fill='none' stroke='%23ffffff' stroke-opacity='0.35' stroke-width='2' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: repeat-x;
+  background-position: center;
+}
+
+@keyframes riseIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.rise { animation: riseIn .38s cubic-bezier(.22,.9,.28,1) both; }
+
+@keyframes toastDrop {
+  from { opacity: 0; transform: translateY(-16px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.toast-drop { animation: toastDrop .3s cubic-bezier(.22,.9,.28,1) both; }
+
+@keyframes bannerDrop {
+  from { opacity: 0; transform: translateY(-18px) scale(.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.banner-drop { animation: bannerDrop .32s cubic-bezier(.22,.9,.28,1) both; }
+
+@keyframes softPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .45; }
+}
+.pulse-dot { animation: softPulse 1.8s ease-in-out infinite; }
+
+input, textarea, select, button { font-family: inherit; }
+input[type=number]::-webkit-outer-spin-button,
+input[type=number]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
