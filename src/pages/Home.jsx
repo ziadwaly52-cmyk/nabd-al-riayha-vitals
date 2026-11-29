@@ -120,7 +120,7 @@ export default function Home() {
               <h1 className="font-display text-[26px] font-extrabold leading-tight mt-0.5 truncate">
                 أهلاً {first || 'بالفريق'}
               </h1>
-              {staff.roleLabel ? <p className="text-[12px] text-white/70 mt-0.5">{staff.roleLabel}</p> : null}
+              {staff?.roleLabel ? <p className="text-[12px] text-white/70 mt-0.5">{staff.roleLabel}</p> : null}
             </div>
             <div className="w-11 h-11 rounded-2xl bg-white/15 grid place-items-center shrink-0">
               {isNurseView || isDoctorView ? <HeartPulse size={20} /> : <Activity size={20} />}
@@ -134,7 +134,7 @@ export default function Home() {
         </div>
       </section>
 
-      {staff.groupError ? (
+      {staff?.groupError ? (
         <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-[12.5px] text-amber-800">
           تعذّر تجهيز مساحة الفريق، اسحب للتحديث أو أعد فتح التطبيق.
         </div>
@@ -177,7 +177,7 @@ export default function Home() {
         </div>
       </section>
 
-      {staff.perms?.addVitals ? (
+      {staff?.perms?.addVitals ? (
         <section>
           <SectionTitle aside={<Link to="/patients" className="text-[12px] font-semibold text-primary">كل المرضى</Link>}>
             <span className="inline-flex items-center gap-1.5">
