@@ -37,21 +37,32 @@ function MiniTile({ icon: Icon, value, label, tone = 'text-primary', to }) {
 }
 
 export default function Home() {
-  const staff = useStaff()
-  const { active, needingAttention, improving, withoutReading, states, loading, error, readingsByPatient } = useWard()
-  const { meds, requests, checkins } = useExtras()
-  const care = useCare()
+    const staff = useStaff() || {}
+  const ward = useWard() || {}
+  const active = Array.isArray(ward.active) ? ward.active : []
+  const needingAttention = Array.isArray(ward.needingAttention) ? ward.needingAttention : []
+  const improving = Array.isArray(ward.improving) ? ward.improving : []
+  const states = ward.states || {}
+  const readingsByPatient = ward.readingsByPatient || {}
+  const loading = Boolean(ward.loading)
+  const error = ward.error || null
+  const extras = useExtras() || {}
+  const meds = Array.isArray(extras.meds) ? extras.meds : []
+  const requests = Array.isArray(extras.requests) ? extras.requests : []
+  const checkins = Array.isArray(extras.checkins) ? extras.checkins : []
+  const care = useCare() || {}
   const pendingOrders = useMemo(
-    () => (care.orders || []).filter((o) => o.status !== 'done'),
+    () => (Array.isArray(care.orders) ? care.orders : []).filter((o) => o && o.status === 'pending'),
     [care.orders]
   )
   const [showAdd, setShowAdd] = useState(false)
   const [quickPatient, setQuickPatient] = useState(null)
 
-  const first = (staff.me?.displayName || staff.name || '').split(' ')[0]
+  const first = (staff?.me?.displayName || staff?.me?.name || '').split(' ')[0] || ''
   const title = homeTitleFor(staff)
-  const isNurseView = !!staff.perms?.addVitals && !staff.perms?.editPatient
-  const isDoctorView = !!staff.perms?.editPatient
+  const isNurseView = !!staff?.perms?.addVitals
+  const isDoctorView = !!staff?.perms?.editPatient
+
 
   const stability = useMemo(() => {
     let stable = 0
