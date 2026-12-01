@@ -89,12 +89,14 @@ function portalTarget() {
 
 export default function WelcomeBot({ open, session, onClose }) {
   const copy = COPY[roleKeyOf(session)] || COPY.nurse
+  const baseLines = Array.isArray(copy.lines) ? copy.lines : []
+  const powersList = Array.isArray(copy.powers) ? copy.powers : []
   const name = session?.demo ? 'يا دكتور' : session?.name || ''
   const lines = useMemo(() => {
-    const first = copy.lines[0]
+    const first = baseLines[0] || ''
     const greet = name && !session?.demo ? `${first.split(' 🤍')[0]} ${name} 🤍` : first
-    return [greet, ...copy.lines.slice(1)]
-  }, [copy, name, session?.demo])
+    return [greet, ...baseLines.slice(1)]
+  }, [baseLines, name, session?.demo])
 
   const [step, setStep] = useState(0)
   const [typed, setTyped] = useState('')
@@ -178,7 +180,7 @@ export default function WelcomeBot({ open, session, onClose }) {
 
             {last && showPowers ? (
               <ul className="mt-3 space-y-1.5 border-t border-black/5 pt-3">
-                {copy.powers.map((p) => (
+                {powersList.map((p) => (
                   <li key={p} className="flex items-start gap-2 text-[12.5px] text-slate-600">
                     <Check size={14} className="text-primary mt-0.5 shrink-0" />
                     <span>{p}</span>
