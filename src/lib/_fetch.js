@@ -91,8 +91,9 @@ async function fetchOnce(url, init = {}, opts = {}) {
       if (opts.report !== false) reportSdkFailure({ route, status: 0, code: 'TIMEOUT', message: e.message })
       throw e
     }
-    const e = sdkError('Network error — check your connection and try again', { code: 'NETWORK', route, cause: err })
-    if (opts.report !== false) reportSdkFailure({ route, status: 0, code: 'NETWORK', message: (err && err.message ? String(err.message) : 'fetch failed').slice(0, 120), sample: 20 })
+    const rawMsg = err && err.message ? String(err.message) : String(err)
+    const e = sdkError(`Network error (${rawMsg}) -> ${url}`, { code: 'NETWORK', route, cause: err })
+    if (opts.report !== false) reportSdkFailure({ route, status: 0, code: 'NETWORK', message: rawMsg.slice(0, 120), sample: 20 })
     throw e
   } finally {
     if (timer) clearTimeout(timer)
