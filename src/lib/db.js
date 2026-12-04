@@ -24,7 +24,7 @@ function makeId() {
 }
 
 function normalizeRow(row) {
-  if (!row) return null
+  if (!row || typeof row !== 'object') return null
   const payload = row.data && typeof row.data === 'object' ? row.data : {}
   return {
     id: row.id,
@@ -53,6 +53,7 @@ function matchesFilterValue(actual, expected) {
 }
 
 function matchesFilters(item, filters = {}) {
+  if (!item || typeof item !== 'object') return false
   if (!filters || typeof filters !== 'object') return true
   return Object.entries(filters).every(([key, val]) => {
     if (key === 'id') return matchesFilterValue(item.id, val)
@@ -61,12 +62,13 @@ function matchesFilters(item, filters = {}) {
 }
 
 function sortRows(rows, order) {
-  if (!order || typeof order !== 'string') return rows
+  const safeRows = Array.isArray(rows) ? rows.filter(Boolean) : []
+  if (!order || typeof order !== 'string') return safeRows
   const desc = order.startsWith('-')
   const field = desc ? order.slice(1) : order
-  return [...rows].sort((a, b) => {
-    const av = a[field]
-    const bv = b[field]
+  return [...safeRows].sort((a, b) => {
+    const av = a?.[field]
+    const bv = b?.[field]
     if (av === bv) return 0
     if (av === undefined || av === null) return 1
     if (bv === undefined || bv === null) return -1
@@ -77,6 +79,7 @@ function sortRows(rows, order) {
 }
 
 async function rawSelect(tableName, filters = {}, options = {}) {
+  if (!tableName) return []
   const client = ensureClient()
   const { data, error } = await client
     .from('app_data')
@@ -86,11 +89,13 @@ async function rawSelect(tableName, filters = {}, options = {}) {
 
   if (error) throw error
 
-  let rows = (data || []).map(normalizeRow).filter((item) => matchesFilters(item, filters))
-  rows = sortRows(rows, options.order)
+  let rows = (Array.isArray(data) ? data : [])
+    .map(normalizeRow)
+    .filter((item) => matchesFilters(item, filters))
+  rows = sortRows(rows, options?.order)
 
-  const offset = typeof options.offset === 'number' ? options.offset : 0
-  const limit = typeof options.limit === 'number' ? options.limit : rows.length
+  const offset = typeof options?.offset === 'number' && options.offset >= 0 ? options.offset : 0
+  const limit = typeof options?.limit === 'number' && options.limit >= 0 ? options.limit : rows.length
   return rows.slice(offset, offset + limit)
 }
 
@@ -100,13 +105,16 @@ export const db = {
     const rowId = id || makeId()
     const now = new Date().toISOString()
     let userId = null
-    try { userId = getAppUserId() } catch {}
+    try {
+      userId = getAppUserId()
+    } catch {}
 
+    const safeData = data && typeof data === 'object' ? data : {}
     const payload = {
-      ...data,
+      ...safeData,
       id: rowId,
-      ...(userId ? { _createdBy: data?._createdBy || userId } : {}),
-      createdAt: data?.createdAt || now,
+      ...(userId ? { _createdBy: safeData._createdBy || userId } : {}),
+      createdAt: safeData.createdAt || now,
       updatedAt: now,
     }
 
@@ -122,8 +130,9 @@ export const db = {
   },
 
   async insertMany(tableName, rows = [], options = {}) {
+    const safeRows = Array.isArray(rows) ? rows : []
     const out = []
-    for (const r of rows) {
+    for (const r of safeRows) {
       const customId = options?.idField && r?.[options.idField] ? String(r[options.idField]) : undefined
       out.push(await this.insert(tableName, r, customId, options))
     }
@@ -135,7 +144,7 @@ export const db = {
   },
 
   async selectAll(tableName, filters = {}, options = {}) {
-    return rawSelect(tableName, filters, { ...options, limit: options.max || 10000 })
+    return rawSelect(tableName, filters, { ...options, limit: options?.max || 10000 })
   },
 
   async get(tableName, id) {
@@ -153,13 +162,14 @@ export const db = {
   },
 
   async update(tableName, id, updates = {}) {
+    if (!id) return null
     const client = ensureClient()
     const existing = await this.get(tableName, id)
     if (!existing) return null
     const now = new Date().toISOString()
     const merged = {
       ...existing,
-      ...updates,
+      ...(updates && typeof updates === 'object' ? updates : {}),
       id,
       updatedAt: now,
     }
@@ -191,12 +201,13 @@ export const db = {
   },
 
   async upsert(tableName, data, id, options = {}) {
-    const rowId = id || data?.id || makeId()
+    const safeData = data && typeof data === 'object' ? data : {}
+    const rowId = id || safeData.id || makeId()
     const existing = await this.get(tableName, rowId)
     if (existing) {
-      return this.update(tableName, rowId, data)
+      return this.update(tableName, rowId, safeData)
     }
-    return this.insert(tableName, data, rowId, options)
+    return this.insert(tableName, safeData, rowId, options)
   },
 
   async insertShared(tableName, data, id, options) {
@@ -233,7 +244,7 @@ export const db = {
 
   async count(tableName, filters = {}) {
     const rows = await rawSelect(tableName, filters, {})
-    return rows.length
+    return Array.isArray(rows) ? rows.length : 0
   },
 
   async countShared(tableName, filters = {}) {
@@ -242,7 +253,7 @@ export const db = {
 
   async sum(tableName, field, filters = {}) {
     const rows = await rawSelect(tableName, filters, {})
-    return rows.reduce((acc, r) => acc + (Number(r?.[field]) || 0), 0)
+    return (Array.isArray(rows) ? rows : []).reduce((acc, r) => acc + (Number(r?.[field]) || 0), 0)
   },
 
   async sumShared(tableName, field, filters = {}) {
@@ -251,7 +262,7 @@ export const db = {
 
   async avg(tableName, field, filters = {}) {
     const rows = await rawSelect(tableName, filters, {})
-    if (!rows.length) return 0
+    if (!Array.isArray(rows) || !rows.length) return 0
     return (await this.sum(tableName, field, filters)) / rows.length
   },
 
@@ -260,13 +271,13 @@ export const db = {
   },
 
   async groupBy(tableName, groupField, options = {}) {
-    const rows = await rawSelect(tableName, options.filters || {}, {})
+    const rows = await rawSelect(tableName, options?.filters || {}, {})
     const map = new Map()
-    for (const r of rows) {
+    for (const r of Array.isArray(rows) ? rows : []) {
       const key = r?.[groupField] ?? 'unknown'
       const prev = map.get(key) || { key, count: 0, value: 0 }
       prev.count += 1
-      if (options.field) prev.value += Number(r?.[options.field]) || 0
+      if (options?.field) prev.value += Number(r?.[options.field]) || 0
       map.set(key, prev)
     }
     return [...map.values()]
@@ -279,8 +290,14 @@ export const db = {
   async search(tableName, query = '', options = {}) {
     const q = String(query || '').toLowerCase().trim()
     const rows = await rawSelect(tableName, {}, options)
-    if (!q) return rows
-    return rows.filter((r) => JSON.stringify(r).toLowerCase().includes(q))
+    if (!q) return Array.isArray(rows) ? rows : []
+    return (Array.isArray(rows) ? rows : []).filter((r) => {
+      try {
+        return JSON.stringify(r).toLowerCase().includes(q)
+      } catch {
+        return false
+      }
+    })
   },
 
   async searchShared(tableName, query = '', options = {}) {
@@ -288,6 +305,7 @@ export const db = {
   },
 
   async increment(tableName, id, field, by = 1) {
+    if (!id || !field) return null
     const existing = await this.get(tableName, id)
     if (!existing) return null
     const nextVal = (Number(existing?.[field]) || 0) + Number(by || 1)
@@ -299,7 +317,7 @@ export const db = {
   },
 
   subscribe(tableName, callback) {
-    if (!supabase || typeof callback !== 'function') {
+    if (!supabase || typeof callback !== 'function' || !tableName) {
       return { unsubscribe() {} }
     }
     const channel = supabase
@@ -308,17 +326,21 @@ export const db = {
         'postgres_changes',
         { event: '*', schema: 'public', table: 'app_data', filter: `collection=eq.${tableName}` },
         (payload) => {
-          callback({
-            type: payload.eventType,
-            data: normalizeRow(payload.new || payload.old),
-          })
+          try {
+            callback({
+              type: payload?.eventType,
+              data: normalizeRow(payload?.new || payload?.old),
+            })
+          } catch {}
         }
       )
       .subscribe()
 
     return {
       unsubscribe() {
-        try { supabase.removeChannel(channel) } catch {}
+        try {
+          supabase.removeChannel(channel)
+        } catch {}
       },
     }
   },
