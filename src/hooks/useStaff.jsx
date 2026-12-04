@@ -1,11 +1,13 @@
 import { createContext, useContext } from 'react'
 
-export const StaffContext = createContext(null)
+export const StaffContext = createContext({})
 
 export function StaffProvider({ value, children }) {
-  return <StaffContext.Provider value={value}>{children}</StaffContext.Provider>
+  const safeValue = value && typeof value === 'object' ? value : {}
+  return <StaffContext.Provider value={safeValue}>{children}</StaffContext.Provider>
 }
 
 export function useStaff() {
-  return useContext(StaffContext) || {}
+  const ctx = useContext(StaffContext)
+  return ctx && typeof ctx === 'object' ? ctx : {}
 }
