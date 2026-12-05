@@ -11,7 +11,9 @@ const supabase =
 
 function ensureClient() {
   if (!supabase) {
-    throw new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.')
+    const err = new Error('Supabase is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.')
+    err.say = 'إعدادات قاعدة البيانات غير مكتملة على السيرفر — راجع متغيرات البيئة في Vercel.'
+    throw err
   }
   return supabase
 }
@@ -87,7 +89,10 @@ async function rawSelect(tableName, filters = {}, options = {}) {
     .eq('collection', tableName)
     .order('created_at', { ascending: false })
 
-  if (error) throw error
+  if (error) {
+    error.say = error.say || 'تحقق من اتصال الإنترنت أو صلاحيات الوصول لقاعدة البيانات.'
+    throw error
+  }
 
   let rows = (Array.isArray(data) ? data : [])
     .map(normalizeRow)
